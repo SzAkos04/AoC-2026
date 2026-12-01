@@ -47,10 +47,20 @@ pub fn main(init: std.process.Init) !void {
 
     std.mem.sort(Entry, list.items, {}, Entry.sort_desc);
 
-    var s: i32 = 1;
-    for (list.items[0..3], 0..3) |item, _| {
-        s *= item.num;
+    var s1: i32 = 1;
+    for (list.items[0..3]) |item| {
+        s1 *= item.num;
         std.debug.print("({}; {})\n", .{ item.num, item.count });
-        std.debug.print("s = {}\n", .{s});
     }
+    std.debug.print("s1 = {}\n", .{s1});
+
+    var s2: i32 = 1;
+    const len = list.items.len;
+    var i: usize = len - 3;
+    while (i < len) : (i += 1) {
+        const item = list.items[i];
+        s2 *= item.num;
+        std.debug.print("({}; {})\n", .{ item.num, item.count });
+    }
+    std.debug.print("s2 = {}\n", .{s2});
 }
