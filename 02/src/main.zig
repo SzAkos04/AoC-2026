@@ -1,5 +1,21 @@
 const std = @import("std");
 
+fn priority(c: u8) u8 {
+    return switch (c) {
+        'r' => 6,
+        'v' => 5,
+        'b' => 4,
+        'g' => 3,
+        'y' => 2,
+        'o' => 1,
+        else => 0,
+    };
+}
+
+fn lessThan(_: void, lhs: u8, rhs: u8) bool {
+    return priority(lhs) > priority(rhs);
+}
+
 pub fn main(init: std.process.Init) !void {
     const allocator = std.heap.page_allocator;
     const cwd = std.Io.Dir.cwd();
@@ -31,38 +47,10 @@ pub fn main(init: std.process.Init) !void {
 
     // rearrange instructions
     var rearranged: std.ArrayList(u8) = .empty;
+    defer rearranged.deinit(allocator);
 
-    // furthest from r => r (6), v (5), b (4), g (3), y (2), o (1)
-    for (instructions) |instruction| {
-        if (instruction == 'r') {
-            try rearranged.append(allocator, instruction);
-        }
-    }
-    for (instructions) |instruction| {
-        if (instruction == 'v') {
-            try rearranged.append(allocator, instruction);
-        }
-    }
-    for (instructions) |instruction| {
-        if (instruction == 'b') {
-            try rearranged.append(allocator, instruction);
-        }
-    }
-    for (instructions) |instruction| {
-        if (instruction == 'g') {
-            try rearranged.append(allocator, instruction);
-        }
-    }
-    for (instructions) |instruction| {
-        if (instruction == 'y') {
-            try rearranged.append(allocator, instruction);
-        }
-    }
-    for (instructions) |instruction| {
-        if (instruction == 'o') {
-            try rearranged.append(allocator, instruction);
-        }
-    }
+    try rearranged.appendSlice(allocator, instructions);
+    std.mem.sort(u8, rearranged.items, {}, lessThan);
 
     i = 0;
     for (rearranged.items) |instruction| {
